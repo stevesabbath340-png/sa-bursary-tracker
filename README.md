@@ -22,4 +22,9 @@ A simple web application that helps South African students in **IT** and **Engin
 ## 🚀 How to Run Locally
 1. Clone the repo:
    ```bash
-   git clone https://github.com/YOUR-USERNAME/sa-bursary-tracker.git 
+   git clone https://github.com/stevesabbath340-png/sa-bursary-tracker.git 
+
+## 📸 Screenshots
+
+![Bursary Tracker - All Fields](screenshot448.png)
+![Bursary Tracker - Engineering Filter](screenshot450.png)   
