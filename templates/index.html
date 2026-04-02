@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SA Bursary Tracker</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f4f4f4; }
+        h1 { color: #333; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        th { background: #007bff; color: white; }
+    </style>
+</head>
+<body>
+    <h1>2026 South African Bursaries</h1>
+    <table>
+        <tr>
+            <th>Bursary Name</th>
+            <th>Field</th>
+            <th>Deadline</th>
+        </tr>
+        {% for b in bursaries %}
+        <tr>
+            <td>{{ b.name }}</td>
+            <td>{{ b.field }}</td>
+            <td>{{ b.deadline }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
