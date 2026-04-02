@@ -1,75 +1,145 @@
-from flask import Flask, render_template, request, redirect, url_for
-import json
+from flask import Flask, render_template, request, redirect, url_for, flash
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+import sqlite3
 import os
 
 app = Flask(__name__)
+app.secret_key = "super-secret-key-change-in-production"   # Change this later
 
-DATA_FILE = 'saved_bursaries.json'
+# Flask-Login setup
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = "login"
 
-# Load saved bursaries from file (if exists)
-def load_saved():
-    if os.path.exists(DATA_FILE):
-        try:
-            with open(DATA_FILE, 'r') as f:
-                return json.load(f)
-        except:
-            return []
-    return []
+# Simple User class
+class User(UserMixin):
+    def __init__(self, id, username):
+        self.id = id
+        self.username = username
 
-# Save to file
-def save_to_file():
-    with open(DATA_FILE, 'w') as f:
-        json.dump(saved_bursaries, f)
+@login_manager.user_loader
+def load_user(user_id):
+    conn = sqlite3.connect('users.db')
+    c = conn.cursor()
+    c.execute("SELECT id, username FROM users WHERE id = ?", (user_id,))
+    row = c.fetchone()
+    conn.close()
+    if row:
+        return User(row[0], row[1])
+    return None
 
-saved_bursaries = load_saved()
+# Create database if not exists
+def init_db():
+    conn = sqlite3.connect('users.db')
+    c = conn.cursor()
+    c.execute('''CREATE TABLE IF NOT EXISTS users 
+                 (id INTEGER PRIMARY KEY, username TEXT UNIQUE, password TEXT)''')
+    conn.commit()
+    conn.close()
+
+init_db()
+
+# In-memory saved bursaries per user (for simplicity - can improve later)
+user_saved = {}   # {user_id: [bursary_dicts]}
 
 all_bursaries = [
     {"name": "SITA Bursary", "field": "IT", "deadline": "1 April 2026", "link": "https://www.sita.co.za/careers/bursaries"},
     {"name": "City of Ekurhuleni", "field": "Engineering", "deadline": "3 April 2026", "link": "https://www.ekurhuleni.gov.za/bursaries"},
-    {"name": "NSFAS", "field": "All fields", "deadline": "Ongoing", "link": "https://www.nsfas.org.za"},
     {"name": "ESKOM Bursary", "field": "Engineering", "deadline": "15 April 2026", "link": "https://www.eskom.co.za/bursaries"},
-    {"name": "SASOL Engineering Bursary", "field": "Engineering", "deadline": "30 April 2026", "link": "https://www.sasol.com/bursaries"},
-    {"name": "Microsoft SA IT Bursary", "field": "IT", "deadline": "10 April 2026", "link": "https://www.microsoft.com/sa/bursaries"},
-    {"name": "Anglo American Engineering", "field": "Engineering", "deadline": "20 April 2026", "link": "https://www.angloamerican.com/bursaries"},
-    # ... add link for others
+    {"name": "SASOL Engineering Bursary", "field": "Engineering", "deadline": "30 April 2026", "link": "https://www.sasol.com/careers/bursaries"},
+    {"name": "Microsoft SA IT Bursary", "field": "IT", "deadline": "10 April 2026", "link": "https://www.microsoft.com/en-za/"},
 ]
 
-
 @app.route('/')
+@login_required
 def home():
     selected_field = request.args.get('field', 'All')
-    
     if selected_field != 'All':
         filtered = [b for b in all_bursaries if b['field'] == selected_field]
     else:
         filtered = all_bursaries
 
+    saved_count = len(user_saved.get(current_user.id, []))
     return render_template('index.html', 
                            bursaries=filtered,
                            fields=['All', 'IT', 'Engineering'],
                            selected_field=selected_field,
-                           saved_count=len(saved_bursaries))
+                           saved_count=saved_count)
 
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        username = request.form['username']
+        password = request.form['password']
+        
+        conn = sqlite3.connect('users.db')
+        c = conn.cursor()
+        c.execute("SELECT id, password FROM users WHERE username = ?", (username,))
+        row = c.fetchone()
+        conn.close()
+
+        if row and check_password_hash(row[1], password):
+            user = User(row[0], username)
+            login_user(user)
+            return redirect(url_for('home'))
+        else:
+            flash("Invalid username or password")
+    
+    return render_template('login.html')
+
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    if request.method == 'POST':
+        username = request.form['username']
+        password = request.form['password']
+        
+        hashed = generate_password_hash(password)
+        try:
+            conn = sqlite3.connect('users.db')
+            c = conn.cursor()
+            c.execute("INSERT INTO users (username, password) VALUES (?, ?)", (username, hashed))
+            conn.commit()
+            conn.close()
+            flash("Registration successful! Please login.")
+            return redirect(url_for('login'))
+        except:
+            flash("Username already exists")
+    
+    return render_template('register.html')
+
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for('login'))
+
+# Save and Remove routes (updated for per-user saved list)
 @app.route('/save', methods=['POST'])
+@login_required
 def save():
     bursary_name = request.form.get('name')
     bursary = next((b for b in all_bursaries if b['name'] == bursary_name), None)
-    if bursary and bursary not in saved_bursaries:
-        saved_bursaries.append(bursary)
-        save_to_file()
+    if bursary:
+        if current_user.id not in user_saved:
+            user_saved[current_user.id] = []
+        if bursary not in user_saved[current_user.id]:
+            user_saved[current_user.id].append(bursary)
     return redirect(url_for('home'))
 
 @app.route('/remove', methods=['POST'])
+@login_required
 def remove():
     bursary_name = request.form.get('name')
-    global saved_bursaries
-    saved_bursaries = [b for b in saved_bursaries if b['name'] != bursary_name]
-    save_to_file()
+    if current_user.id in user_saved:
+        user_saved[current_user.id] = [b for b in user_saved[current_user.id] if b['name'] != bursary_name]
     return redirect(url_for('saved'))
 
 @app.route('/saved')
+@login_required
 def saved():
-    return render_template('saved.html', saved_bursaries=saved_bursaries)
+    saved_list = user_saved.get(current_user.id, [])
+    return render_template('saved.html', saved_bursaries=saved_list)
 
 if __name__ == '__main__':
     app.run(debug=True)
