@@ -1,30 +1,38 @@
 # SA Bursary Tracker 2026
 
-A simple web application that helps South African students in **IT** and **Engineering** find and save bursaries.
+A clean and useful web application to help South African **IT** and **Engineering** students find, filter, and save bursaries for 2026.
 
-## 🎯 Purpose
-- Solves the real problem of finding bursary deadlines in South Africa.
-- Designed for students applying to **BSc IT** and **Engineering** programmes.
-- Demonstrates practical skills in web development, data handling, and user interface design.
+## 🎯 What It Does
+- Lists upcoming bursaries relevant to IT and Engineering fields
+- Allows filtering by field (IT / Engineering / All)
+- Save and remove bursaries from your personal list
+- Saved data persists between sessions
+- Direct links to official bursary pages (on Saved page)
 
 ## ✨ Features
-- Clean, responsive table of 2026 bursaries
-- Filter by field: **All**, **IT**, or **Engineering**
-- "Save Bursary" button (with feedback)
-- Built with Flask (Python) + HTML/CSS
+- Responsive and clean user interface
+- Top navigation bar
+- Save / Remove functionality
+- Persistent storage using JSON
+- Official links to bursary websites
 
 ## 🛠️ Technologies Used
-- **Python** + **Flask** (backend)
-- **HTML** + **CSS** (frontend)
+- Python + Flask (backend)
+- HTML + CSS (frontend)
 - Jinja2 templating
+- JSON file storage
 - Git & GitHub
 
 ## 🚀 How to Run Locally
-1. Clone the repo:
-   ```bash
-   git clone https://github.com/stevesabbath340-png/sa-bursary-tracker.git 
+```bash
+git clone https://github.com/YOUR-USERNAME/sa-bursary-tracker.git
+cd sa-bursary-tracker
+pip install flask
+python app.py
 
 ## 📸 Screenshots
 
 ![Bursary Tracker - All Fields](screenshot448.png)
 ![Bursary Tracker - Engineering Filter](screenshot450.png)   
+![Bursary Tracker - All Fields (Updated)](screenshot-home.png)
+![Bursary Tracker - Saved Fields](screenshot-saved.png)
