@@ -1,35 +1,36 @@
 # SA Bursary Tracker 2026
 
-A clean web application built to help South African students in **IT** and **Engineering** find, filter, save, and manage bursaries for 2026.
+A clean and practical web application that helps South African students from **any faculty** find, filter, save, and track bursaries for 2026.
 
-## 🎯 Project Purpose
-This tool solves a real problem: finding and keeping track of bursary deadlines. It is designed specifically for students applying to BSc IT and Engineering programmes.
+## 🎯 Purpose
+This tool solves a real problem faced by many students: keeping track of bursary deadlines across different faculties. It is designed to be useful for students applying to any degree programme (Engineering, Education, Creative Arts, Law, Medicine, Business, Humanities, Science/IT, etc.).
 
-## ✨ Key Features
-- User registration and login system
-- Filter bursaries by field (All / IT / Engineering)
-- Save and remove bursaries (per user)
-- Persistent storage (data survives app restart)
-- Direct links to official bursary pages on the Saved page
-- Clean, responsive navigation bar
+## ✨ Features
+- Browse bursaries from **any faculty**
+- Filter by faculty (Engineering, Education, Creative Arts, Law, etc.)
+- Live search bar (search by name, faculty or deadline)
+- Save and remove bursaries
+- Automatic removal of past-due bursaries
+- "Update Bursary List" button to fetch new/upcoming bursaries
+- Clickable links to official bursary pages (on Saved page)
+- Clean, responsive design with navigation bar
 
 ## 🛠️ Technologies Used
 - **Backend**: Python + Flask
 - **Frontend**: HTML + CSS + Jinja2
-- **Authentication**: Flask-Login + SQLite
-- **Storage**: JSON + SQLite
+- **Search & Filtering**: JavaScript
+- **Data Storage**: JSON file
+- **Scraping**: BeautifulSoup + requests (light & ethical)
 
 ## 📸 Screenshots
 
-![Home Page - Bursary List](screenshot-home.png)
+![Home Page](screenshot-home.png)
 
-![My Saved Bursaries Page](screenshot-saved.png)
-
-![Login Page](screenshot-login.png)
+![My Saved Bursaries](screenshot-saved.png)
 
 ## 🚀 How to Run Locally
 ```bash
-git clone https://github.com/YOUR-USERNAME/sa-bursary-tracker.git
+git clone https://github.com/stevesabbath340-png/sa-bursary-tracker.git
 cd sa-bursary-tracker
-pip install flask flask-login werkzeug
+pip install flask requests beautifulsoup4
 python app.py
